@@ -1,49 +1,43 @@
-# Lista onde todas as tarefas serão guardadas
 tasks = []
-
-# Variável que serve como contador para gerar IDs únicos
 next_id = 1
 
+VALID_STATUS = ["To Do", "In Progress", "Completed"]
 
-# Função para criar uma nova tarefa
-def create_task(): 
-    global next_id  # permite usar e alterar o next_id global
 
-    # Pede os dados da tarefa
+def find_task(task_id):
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+    return None
+
+
+def create_task():
+    global next_id
+
     title = input("Title: ")
     description = input("Description: ")
-
-    # Pede o status da tarefa
     status = input("Status (To Do / In Progress / Completed): ")
 
-    # Validação: só aceita esses 3 status
-    while status not in ["To Do", "In Progress", "Completed"]:
+    while status not in VALID_STATUS:
         print("Invalid status!")
         status = input("Status (To Do / In Progress / Completed): ")
 
-    # Cria a tarefa como um dicionário
-    task = {
-        "id": next_id,  # ID único
+    tasks.append({
+        "id": next_id,
         "title": title,
         "description": description,
         "status": status
-    }
+    })
 
-    # Adiciona a tarefa na lista
-    tasks.append(task)
-
-    # Incrementa o ID para a próxima tarefa
     next_id += 1
+    print("Task created!")
 
 
-# Função para listar todas as tarefas
 def list_tasks():
-    # Se não tiver nenhuma tarefa
-    if not tasks:
+    if len(tasks) == 0:
         print("No tasks found.")
-        return  # sai da função
+        return
 
-    # Percorre todas as tarefas
     for task in tasks:
         print("\n----------------")
         print("ID:", task["id"])
@@ -52,85 +46,72 @@ def list_tasks():
         print("Status:", task["status"])
 
 
-# Função para atualizar uma tarefa existente
 def update_task():
-    # Pede o ID da tarefa
     task_id = int(input("Enter task ID to update: "))
+    task = find_task(task_id)
 
-    # Procura a tarefa pelo ID
-    for task in tasks:
-        if task["id"] == task_id:
+    if task is None:
+        print("Task not found.")
+        return
 
-            # Pede novos dados (pode deixar vazio)
-            title = input("New title (leave blank to keep): ")
-            description = input("New description (leave blank to keep): ")
-            status = input("New status (To Do / In Progress / Completed): ")
+    title = input("New title (leave blank to keep): ")
+    description = input("New description (leave blank to keep): ")
+    status = input("New status (To Do / In Progress / Completed): ")
 
-            # Só atualiza se o usuário digitou algo
-            if title:
-                task["title"] = title
+    if title != "":
+        task["title"] = title
 
-            if description:
-                task["description"] = description
+    if description != "":
+        task["description"] = description
 
-            # Atualiza o status apenas se for válido
-            if status in ["To Do", "In Progress", "Completed"]:
-                task["status"] = status
+    if status in VALID_STATUS:
+        task["status"] = status
 
-            print("Task updated!")
-            return  # encerra a função
-
-    # Se não encontrar o ID
-    print("Task not found.")
+    print("Task updated!")
 
 
-# Função para deletar uma tarefa
 def delete_task():
-    # Pede o ID da tarefa
     task_id = int(input("Enter task ID to delete: "))
+    task = find_task(task_id)
 
-    # Procura a tarefa
-    for task in tasks:
-        if task["id"] == task_id:
-            tasks.remove(task)  # remove da lista
-            print("Task deleted!")
-            return
+    if task is None:
+        print("Task not found.")
+        return
 
-    # Caso não encontre
-    print("Task not found.")
+    tasks.remove(task)
+    print("Task deleted!")
 
 
-# Variável que controla o funcionamento do programa
-running = True
+def menu():
+    option = ""
+
+    while option != "0":
+        print("\n=== TASK MANAGER ===")
+        print("1 - Create task")
+        print("2 - List tasks")
+        print("3 - Update task")
+        print("4 - Delete task")
+        print("0 - Exit")
+
+        option = input("Choose: ")
+
+        if option == "1":
+            create_task()
+
+        elif option == "2":
+            list_tasks()
+
+        elif option == "3":
+            update_task()
+
+        elif option == "4":
+            delete_task()
+
+        elif option == "0":
+            print("Exiting...")
+
+        else:
+            print("Invalid option")
 
 
-# Loop principal (menu do sistema)
-while running:
-    print("\n=== TASK MANAGER ===")
-    print("1 - Create task")
-    print("2 - List tasks")
-    print("3 - Update task")
-    print("4 - Delete task")
-    print("0 - Exit")
-
-    # Usuário escolhe uma opção
-    option = input("Choose: ")
-
-    # Executa a função de acordo com a opção
-    if option == "1":
-        create_task()
-
-    elif option == "2":
-        list_tasks()
-
-    elif option == "3":
-        update_task()
-
-    elif option == "4":
-        delete_task()
-
-    elif option == "0":
-        running = False  # encerra o programa
-
-    else:
-        print("Invalid option")  # opção inválida
+menu()
